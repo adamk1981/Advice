@@ -1,0 +1,123 @@
+[
+  {
+    "id": 1,
+    "text": "You enter a dim forest road. A goblin steps out, snarling.",
+    "choices": [
+      {
+        "label": "Fight the goblin",
+        "action": "fight",
+        "dc": 10,
+        "success": {
+          "next": 2,
+          "msg": "You slash the goblin! Onward."
+        },
+        "fail": {
+          "penalty": {
+            "resistance": 20,
+            "seconds": 60
+          },
+          "next": 3,
+          "msg": "The goblin wounds you\u2014push harder!"
+        }
+      },
+      {
+        "label": "Sneak around",
+        "action": "goto",
+        "next": 4
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "text": "The path forks by an old shrine.",
+    "choices": [
+      {
+        "label": "Pray at the shrine",
+        "action": "effect",
+        "effect": {
+          "blessing": {
+            "cadence": -5,
+            "seconds": 60
+          }
+        },
+        "next": 5
+      },
+      {
+        "label": "Take the left path",
+        "action": "goto",
+        "next": 5
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "text": "Bleeding, you hurry forward.",
+    "choices": [
+      {
+        "label": "Keep moving",
+        "action": "goto",
+        "next": 5
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "text": "You step on a twig\u2014wolves howl. You run!",
+    "choices": [
+      {
+        "label": "Sprint!",
+        "action": "penalty",
+        "penalty": {
+          "cadence": 10,
+          "seconds": 45
+        },
+        "next": 5
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "text": "A shadow looms\u2014a skeletal knight challenges you.",
+    "choices": [
+      {
+        "label": "Fight the knight",
+        "action": "fight",
+        "dc": 12,
+        "success": {
+          "next": 6,
+          "msg": "You shatter the bones!"
+        },
+        "fail": {
+          "death": true,
+          "msg": "A chilling strike ends your quest."
+        }
+      },
+      {
+        "label": "Flee into the marsh",
+        "action": "penalty",
+        "penalty": {
+          "resistance": 25,
+          "seconds": 60
+        },
+        "next": 6
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "text": "A village appears\u2014you have survived this road!",
+    "choices": [
+      {
+        "label": "Finish strong",
+        "action": "effect",
+        "effect": {
+          "blessing": {
+            "cadence": -5,
+            "seconds": 30
+          }
+        },
+        "next": -1
+      }
+    ]
+  }
+]

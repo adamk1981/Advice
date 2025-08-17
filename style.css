@@ -1,0 +1,172 @@
+
+:root{
+  --bg: #000;
+  --fg: #fff;
+  --accent: #00d1ff;
+  --danger: #ff3b30;
+}
+*{ box-sizing: border-box; }
+html, body{ height:100%; margin:0; background:var(--bg); color:var(--fg); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, Helvetica, Arial, sans-serif; }
+.topbar{ display:flex; align-items:center; justify-content:space-between; padding: 12px 16px; background: #111; position: sticky; top:0; z-index:10; border-bottom:1px solid #222;}
+.topbar h1{ margin:0; font-size: 18px; letter-spacing:0.5px; }
+.screen{ display:none; padding:16px; }
+.screen.active{ display:block; }
+.card{ background:#0c0c0c; border:1px solid #1c1c1c; border-radius:14px; padding:14px; margin:12px 0; }
+.card h2{ margin: 0 0 8px; font-size:16px; font-weight:600; }
+.row{ display:flex; gap:8px; flex-wrap:wrap; }
+.chip{ border:1px solid #2a2a2a; background:#121212; color:#eee; border-radius:999px; padding:10px 14px; font-size:14px; }
+.chip.selected{ border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.actions{ display:flex; justify-content:center; margin-top:20px; }
+.btn{ border:none; border-radius:12px; padding:12px 16px; font-size:15px; color:var(--fg); background:#1a1a1a; }
+.btn.primary{ background: linear-gradient(180deg, #2a2a2a, #111); box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 0 0 1px #2a2a2a; }
+.btn.ghost{ background:transparent; border:1px solid #2a2a2a; }
+.btn.danger{ background: linear-gradient(180deg, #5c0000, #330000); border:1px solid #660000; }
+
+/* HUD */
+.hud{ display:none; height: calc(100dvh - 48px); position:relative; padding: 0; }
+.hud .timer{
+  font-size: clamp(64px, 16vw, 180px);
+  text-align:center;
+  margin-top: 8vh;
+  font-weight: 800;
+  color: #ffffff;
+  /* glossy / luminous effect */
+  text-shadow:
+    0 0 2px rgba(255,255,255,0.9),
+    0 0 12px rgba(255,255,255,0.55),
+    0 0 28px rgba(255,255,255,0.3),
+    0 12px 24px rgba(0,0,0,0.6);
+  letter-spacing: 1px;
+}
+.segment-label{ text-align:center; opacity:0.8; margin-top:8px;}
+.hud-top-left{ position:absolute; top:10px; left:12px; font-size:14px; opacity:0.85; }
+.hud-bottom-left{ position:absolute; bottom:12px; left:12px; }
+.hud-bottom-right{ position:absolute; bottom:12px; right:12px; }
+.metric{ text-align:center; }
+.metric .label{ font-size:12px; opacity:0.7; }
+.metric .value{
+  font-size: clamp(28px, 10vw, 72px);
+  font-weight:800;
+  text-shadow:
+    0 0 3px rgba(255,255,255,0.9),
+    0 0 12px rgba(255,255,255,0.35);
+}
+.metric .unit{ font-size:12px; opacity:0.7; }
+.hud-controls{ position:absolute; top:12px; right:12px; display:flex; gap:8px; }
+
+/* Celebration */
+.celebration{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background: rgba(0,0,0,0.65); }
+.celebration.hidden{ display:none; }
+.dancer{ width:min(50vw, 320px); animation: bounce 1.2s ease-in-out infinite; filter: drop-shadow(0 8px 24px rgba(0,0,0,0.6)); }
+.done-text{ margin-top:16px; font-size: clamp(22px, 6vw, 36px); font-weight:700; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+
+@keyframes bounce{
+  0%, 100%{ transform: translateY(0) scale(1.02); }
+  50%{ transform: translateY(-10px) scale(1.0); }
+}
+
+/* Landscape encouragement */
+@media screen and (orientation:landscape){
+  .hud .timer{ margin-top: 2vh; font-size: clamp(72px, 22vh, 220px); }
+}
+}
+
+/* Safe area on iPhone */
+@supports(padding: max(0px)){
+  body{ padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+}
+
+/* Toggle switch */
+.switch{ display:inline-flex; align-items:center; gap:10px; user-select:none; }
+.switch .switch-label{ font-size:14px; opacity:0.9; }
+.switch input{ display:none; }
+.slider{
+  position:relative; width:48px; height:28px; border-radius:999px;
+  background:#222; border:1px solid #333; display:inline-block;
+  transition: background 0.2s ease;
+}
+.slider::after{
+  content:''; position:absolute; top:3px; left:3px; width:22px; height:22px;
+  border-radius:50%; background:#bbb; box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.switch input:checked + .slider{ background:#0a84ff; }
+.switch input:checked + .slider::after{ transform: translateX(20px); background:#fff; }
+
+/* Exit confirmation overlay */
+.confirm{
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,0.85);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:50;
+}
+.confirm.hidden{ display:none; }
+.confirm-box{
+  background:#111;
+  border:1px solid #333;
+  padding:20px;
+  border-radius:12px;
+  max-width:280px;
+  text-align:center;
+  box-shadow:0 4px 16px rgba(0,0,0,0.6);
+}
+.confirm-box p{ margin:0 0 16px; font-size:16px; }
+.confirm-box .row{ display:flex; gap:10px; justify-content:center; }
+
+/* Story & Dice overlays */
+.overlay{
+  position:absolute; inset:0;
+  background: rgba(0,0,0,0.85);
+  display:flex; align-items:center; justify-content:center;
+  z-index:45;
+}
+.overlay.hidden{ display:none; }
+
+.story-box, .dice-box{
+  background:#0f0f0f; border:1px solid #2a2a2a; border-radius:14px;
+  width:min(92vw, 520px); padding:18px; text-align:center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+}
+.story-text{
+  font-size:16px; line-height:1.4; margin-bottom:12px; text-align:left;
+}
+.story-choices{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+
+.dice-box .d20{
+  font-size:64px; font-weight:800; padding:14px 0;
+  text-shadow: 0 0 10px rgba(255,255,255,0.5);
+}
+.dice-msg{ opacity:0.85; margin-top:8px; }
+
+/* Penalty indicator */
+.penalty-toast{
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  background:#320000; border:1px solid #660000; padding:10px 14px; border-radius:12px;
+  z-index:46; display:none;
+}
+.penalty-toast.show{ display:block; }
+
+.hud-progress{
+  position:absolute; top:8px; left:50%; transform:translateX(-50%);
+  width:min(70vw, 520px);
+}
+.story-meta{ text-align:center; font-size:12px; opacity:0.8; margin-bottom:4px; }
+.progress{ width:100%; height:6px; background:#1a1a1a; border:1px solid #2a2a2a; border-radius:999px; overflow:hidden; }
+.progress .bar{ height:100%; width:0%; background: linear-gradient(90deg, #0a84ff, #00d1ff); }
+.extra-actions{ justify-content:flex-end; }
+
+/* Improved dice animation */
+.dice-box .d20{
+  display:inline-block;
+  font-size:64px; font-weight:800; padding:14px 0;
+  text-shadow: 0 0 10px rgba(255,255,255,0.5);
+  animation: spin 1s linear infinite;
+}
+@keyframes spin{
+  0%{ transform: rotate(0deg) scale(1.0); }
+  50%{ transform: rotate(180deg) scale(1.05); }
+  100%{ transform: rotate(360deg) scale(1.0); }
+}

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Bike Coach</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#000000">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // PWA install prompt (optional UX nicety)
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('installBtn');
+      if (btn) btn.style.display = 'inline-flex';
+    });
+    async function installPWA(){
+      if(!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBtn').style.display='none';
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Bike Coach</h1>
+    <button id="installBtn" class="btn ghost" style="display:none" onclick="installPWA()">Install</button>
+  </header>
+
+  <!-- MAIN SCREEN -->
+  <main id="setupScreen" class="screen active">
+    <section class="card">
+      <h2>Ride Type</h2>
+      <div class="row choices" id="rideType">
+        <button class="chip selected" data-value="Endurance">Endurance</button>
+        <button class="chip" data-value="Intervals">Intervals</button>
+        <button class="chip" data-value="Climb">Climb</button>
+        <button class="chip" data-value="Adventure">Adventure</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Time</h2>
+      <div class="row choices" id="rideTime">
+        <button class="chip selected" data-value="10">10 min</button>
+        <button class="chip" data-value="20">20 min</button>
+        <button class="chip" data-value="30">30 min</button>
+        <button class="chip" data-value="45">45 min</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Difficulty</h2>
+      <div class="row choices" id="rideDifficulty">
+        <button class="chip selected" data-value="Easy">Easy</button>
+        <button class="chip" data-value="Medium">Medium</button>
+        <button class="chip" data-value="Hard">Hard</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Haptics</h2>
+      <label class="switch">
+        <input type="checkbox" id="hapticsToggle" checked>
+        <span class="slider"></span>
+        <span class="switch-label">Enable vibrations (if supported)</span>
+      </label>
+    </section>
+
+    <div class="actions extra-actions">
+      <button id="openEditorBtn" class="btn ghost">Story Editor</button>
+    </div>
+
+    <div class="actions">
+      <button id="startBtn" class="btn primary">Start Ride</button>
+    </div>
+    <div id="storyEditorModal" class="overlay hidden" aria-hidden="true" role="dialog">
+    <div class="story-box">
+      <h2 style="margin-top:0">Story Editor</h2>
+      <p style="opacity:0.85">Paste or edit your Adventure JSON below. Save to use immediately (stored locally).</p>
+      <textarea id="storyEditorText" style="width:100%;height:220px;background:#0b0b0b;color:#eee;border:1px solid #333;border-radius:8px;padding:8px;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;"></textarea>
+      <div class="row" style="margin-top:10px; justify-content: space-between;">
+        <div style="display:flex; gap:8px;">
+          <button id="loadDefaultStory" class="btn ghost">Load Default</button>
+          <button id="storyDownload" class="btn ghost">Export</button>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button id="editorCancel" class="btn ghost">Cancel</button>
+          <button id="editorSave" class="btn primary">Save</button>
+        </div>
+      </div>
+      <div id="editorError" style="margin-top:8px; color:#ff6b6b; font-size:13px; display:none;">Error</div>
+    </div>
+  </div>
+</main>
+
+  <!-- HUD SCREEN -->
+  <section id="hudScreen" class="screen hud">
+    <div class="hud-top-left">
+      <span id="totalTimeSmall">00:00</span>
+    </div>
+
+    <div class="hud-progress">
+      <div class="story-meta"><span id="eventCounter">Event 0/0</span></div>
+      <div id="storyProgress" class="progress"><div id="storyProgressBar" class="bar" style="width:0%"></div></div>
+    </div>
+    <div class="hud-center">
+      <div id="countdown" class="timer">00:00</div>
+      <div id="segmentLabel" class="segment-label"></div>
+    </div>
+
+    <div class="hud-bottom-left">
+      <div class="metric">
+        <div class="label">Cadence</div>
+        <div id="cadence" class="value">--</div>
+        <div class="unit">rpm</div>
+      </div>
+    </div>
+
+    <div class="hud-bottom-right">
+      <div class="metric">
+        <div class="label">Resistance</div>
+        <div id="resistance" class="value">--</div>
+        <div class="unit">%</div>
+      </div>
+    </div>
+
+    <div class="hud-controls">
+      <button id="exitBtn" class="btn ghost">Exit</button>
+      <button id="pauseBtn" class="btn ghost">Pause</button>
+      <button id="endBtn" class="btn danger">End</button>
+    </div>
+
+    <!-- Celebration animation -->
+    <div id="storyOverlay" class="overlay hidden" aria-hidden="true" role="dialog">
+      <div class="story-box">
+        <div id="storyText" class="story-text">Story goes here…</div>
+        <div class="story-choices">
+          <button id="choiceA" class="btn primary">Choice A</button>
+          <button id="choiceB" class="btn ghost">Choice B</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="diceOverlay" class="overlay hidden" aria-hidden="true" role="dialog">
+      <div class="dice-box">
+        <div class="d20" id="diceFace">20</div>
+        <div id="diceMsg" class="dice-msg">Rolling…</div>
+      </div>
+    </div>
+
+    <div id="celebration" class="celebration hidden">
+      <img src="assets/dancer.svg" alt="Dancing woman" class="dancer" />
+      <div class="confetti"></div>
+      <div class="done-text">Ride Complete!</div>
+    </div>
+  </section>
+
+  <!-- Exit confirmation -->
+  <div id="exitConfirm" class="confirm hidden">
+    <div class="confirm-box">
+      <p>Exit ride and return to main screen?</p>
+      <div class="row">
+        <button id="exitCancel" class="btn ghost">Cancel</button>
+        <button id="exitConfirmBtn" class="btn danger">Exit</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js');
+      });
+    }
+  </script>
+</body>
+</html>
